@@ -30,7 +30,13 @@ GedElement::~GedElement()
 {
 }
 
-GedNonRoot::GedNonRoot() : GedElement(1, "LEEG")
+void GedElement::add(GedElement *el)
+{
+   elements.push_back(el);
+}
+
+
+GedNonRoot::GedNonRoot(int lvl, std::string cde, std::string val) : GedElement(lvl, cde), value(val)
 {
 }
 
@@ -68,9 +74,62 @@ GedParser::~GedParser()
 {
 }
 
-GedNonRoot *GedParser::line_to_nonroot(std::string line)
+int GedParser::line_to_level()
 {
-   return new GedNonRoot();
+   std::string line = lines->get(pos);
+   std::string lvl(1, line[0]);
+   int level = std::atoi(lvl.c_str());
+   
+   return level;
+}
+
+GedNonRoot *GedParser::line_to_nonroot(std::string lin)
+{
+   // chop the newline
+   std::string line = lin.replace(lin.end()-1, lin.end(), "");
+   //std::cout << "line  " << line;
+   
+   std::string lvl(1, line[0]);
+   int level = std::atoi(lvl.c_str());
+   std::cout << "level3 " << level << "\n";
+   
+   // chop level and following space
+   line.erase(0, 2);
+   //std::cout << "code value " << line << "\n";
+
+   std::string code = "";   
+   while (line[0] >= 'A' && line[0] <= 'Z')
+   {
+      code.push_back(line[0]);
+      line.erase(0, 1);
+      std::cout << "erase " << line << "\n";
+   }
+   if (line[0] == ' ')
+   {
+      line.erase(0, 1);
+   }
+   std::cout << "erase " << line << "\n";
+   std::string value = line;
+   std::cout << "code  " << code << "\n";
+   std::cout << "value " << value << "\n";
+
+   /*
+   std::string code;
+   if (parts[1][0] == '@')
+   {
+      code = parts[2];
+      id = parts[1];
+      id.erase(0, 1);
+      id.erase(id.end() - 1,  id.end());
+   }
+   else
+   {
+      code = parts[1];
+   }
+   std::cout << "id   |" << id << "|\n";
+   std::cout << "code |" << code << "|\n";
+    */
+   return new GedNonRoot(level, code, value);
 }
 
 GedRoot *GedParser::line_to_root(std::string lin)
@@ -108,10 +167,42 @@ GedRoot *GedParser::line_to_root(std::string lin)
    return new GedRoot(level, id, code);
 }
 
+GedNonRoot *GedParser::parse_nonroot(std::string line)
+{
+   std::cout << "parse_nonroot\n";
+   
+   GedNonRoot *nonroot = line_to_nonroot(line);
+   int nonrt_level = nonroot->get_level();
+   int ch_level    = nonrt_level + 1;
+   
+   
+   while (line_to_level() == ch_level)
+   {
+      GedNonRoot *nonroot_ch = parse_nonroot(lines->get(pos++));
+      nonroot->add(nonroot_ch);
+   }
+   return nonroot;
+}
+
+GedRoot *GedParser::parse_root(std::string line)
+{
+   GedRoot *root = line_to_root(line);
+   int rt_level = root->get_level();
+   int nonrt_level = rt_level + 1;
+   
+   
+   while (line_to_level() == nonrt_level)
+   {
+      GedNonRoot *nonroot = parse_nonroot(lines->get(pos++));
+      root->add(nonroot);
+   }
+   return root;
+}
+
 GedW *GedParser::parse(std::string filenm)
 {
-   Textfile *lines = new Textfile(filenm);
-   //file->print();
+   lines = new Textfile(filenm);
+   //lines->print();
 
    GedW *gedcom = new GedW();
    pos = 0;
@@ -130,13 +221,16 @@ GedW *GedParser::parse(std::string filenm)
          {
             // root
             std::cout << "line  " << line;
-            GedRoot *root = line_to_root(line);
+            GedRoot *root = parse_root(line);
             gedcom->add(root);
             std::cout << "root code  " << root->get_code() << "\n";
             if (root->get_code() == "TRLR")
             {
                stop = true;
                std::cout << "stop\n";
+            }
+            else
+            {
             }
          }
          else
@@ -178,7 +272,7 @@ void Main::read(std::string filenm)
    GedParser *parser = new GedParser();
    GedW *gedcom = parser->parse(filenm);
 
-   gedcom->print();
+   //gedcom->print();
 
    delete gedcom;
    delete parser;

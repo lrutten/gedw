@@ -5,6 +5,8 @@
 #include <vector>
 #include <map>
 
+#include "textfile.h"
+
 class GedElement
 {
 private:
@@ -19,6 +21,11 @@ public:
    {
       return code;
    }
+   int get_level()
+   {
+      return level;
+   }
+   void add(GedElement *el);
 };
 
 class GedRoot : public GedElement
@@ -41,7 +48,7 @@ private:
    std::string value;
 
 public:
-   GedNonRoot();
+   GedNonRoot(int lvl, std::string cde, std::string val);
    virtual ~GedNonRoot();
 };
 
@@ -59,12 +66,16 @@ public:
 class GedParser
 {
 private:
+   Textfile *lines;
    int pos;
 
 public:
    GedParser();   
    ~GedParser();
-   GedW *parse(std::string filenm);
+   GedW       *parse(std::string filenm);
+   GedRoot    *parse_root(std::string line);
+   GedNonRoot *parse_nonroot(std::string line);
+   int         line_to_level();
    GedNonRoot *line_to_nonroot(std::string line);
    GedRoot    *line_to_root(std::string line);
 };
