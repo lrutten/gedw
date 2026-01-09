@@ -9,7 +9,7 @@
 
 class GedElement
 {
-private:
+protected:
    int         level;
    std::string code;
    std::vector<GedElement *> elements;
@@ -26,6 +26,7 @@ public:
       return level;
    }
    void add(GedElement *el);
+   virtual void print() = 0;
 };
 
 class GedRoot : public GedElement
@@ -40,6 +41,7 @@ public:
    {
       return id;
    }
+   virtual void print();
 };
 
 class GedNonRoot : public GedElement
@@ -50,6 +52,7 @@ private:
 public:
    GedNonRoot(int lvl, std::string cde, std::string val);
    virtual ~GedNonRoot();
+   virtual void print();
 };
 
 

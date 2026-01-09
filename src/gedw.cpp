@@ -44,12 +44,30 @@ GedNonRoot::~GedNonRoot()
 {
 }
 
+void GedNonRoot::print()
+{
+   std::cout << level << " " << code << " " << value << "\n";
+   for (GedElement *el: elements)
+   {
+      el->print();
+   }
+}
+
 GedRoot::GedRoot(int lvl, std::string idd, std::string cde) : GedElement(lvl, cde), id(idd)
 {
 }
 
 GedRoot::~GedRoot()
 {
+}
+
+void GedRoot::print()
+{
+   std::cout << level << " @" << id << "@ " << code << "\n";
+   for (GedElement *el: elements)
+   {
+      el->print();
+   }
 }
 
 
@@ -62,7 +80,8 @@ void GedW::print()
 {
    for (const auto& [id, root]: roots)
    {
-      std::cout << "root " << id << " " << root->get_code() << "\n";
+      //std::cout << "root " << id << " " << root->get_code() << "\n";
+      root->print();
    }
 }
 
@@ -272,7 +291,7 @@ void Main::read(std::string filenm)
    GedParser *parser = new GedParser();
    GedW *gedcom = parser->parse(filenm);
 
-   //gedcom->print();
+   gedcom->print();
 
    delete gedcom;
    delete parser;
