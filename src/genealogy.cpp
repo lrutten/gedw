@@ -39,6 +39,23 @@ Attribute::~Attribute()
 
 Event::Event(std::string cde, std::string val, GedNonRoot *nonroot) : code(cde), value(val)
 {
+   for (GedElement *el: nonroot->get_elements())
+   {
+      GedNonRoot *nonroot = dynamic_cast<GedNonRoot *>(el);
+      if (nonroot != nullptr)
+      {
+         std::string nrt_code = nonroot->get_code();
+         if (nrt_code == "DATE")
+         {
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+         }
+         else
+         if (nrt_code == "PLAC")
+         {
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+         }
+      }
+   }
 }
 
 Event::~Event()
@@ -47,7 +64,12 @@ Event::~Event()
 
 void Event::print(int d)
 {
-   std::cout << indent(d) << "event " << code << "\n";
+   std::cout << indent(d) << "event " << code << " " << value << "\n";
+
+   for (const auto& [cde, event]: events)
+   {
+      event->print(d + 1);
+   }
 }
 
 

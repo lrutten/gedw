@@ -46,9 +46,9 @@ public:
 class Event
 {
 private:
-   std::string              code;
-   std::string              value;
-   std::vector<Attribute *> attributes;
+   std::string                    code;
+   std::string                    value;
+   std::map<std::string, Event *> events;
 
 public:
    Event(std::string cde, std::string val, GedNonRoot *nonroot);
