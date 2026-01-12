@@ -13,28 +13,110 @@ std::string indent(int d)
    return indnt;
 }
 
-Object::Object(std::string idd, GedRoot *root)
+Object::Object(std::string idd, GedRoot *root) : id(idd)
 {
+   for (GedElement *el: root->get_elements())
+   {
+      GedNonRoot *nonroot = dynamic_cast<GedNonRoot *>(el);
+      if (nonroot != nullptr)
+      {
+         std::string nrt_code = nonroot->get_code();
+         if (nrt_code == "FILE")
+         {
+            events[nrt_code] = new Event(nrt_code, "", nonroot);
+         }
+         else
+         {
+            // unexpected code
+            std::cout << "unexpected code for OBJE: " << nrt_code << "\n";
+            exit(1);
+         }
+      }
+   }
 }
 
 Object::~Object()
 {
 }
 
-Family::Family(std::string idd, GedRoot *root)
+void Object::print(int d)
 {
+   std::cout << indent(d) << "object @" << id << "@ " << "\n";
+   for (const auto& [cde, event]: events)
+   {
+      event->print(d + 1);
+   }
+}
+
+Family::Family(std::string idd, GedRoot *root) : id(idd)
+{
+   for (GedElement *el: root->get_elements())
+   {
+      GedNonRoot *nonroot = dynamic_cast<GedNonRoot *>(el);
+      if (nonroot != nullptr)
+      {
+         std::string nrt_code = nonroot->get_code();
+         if (nrt_code == "HUSB")
+         {
+            s_husband = nonroot->get_value();
+         }
+         else
+         if (nrt_code == "WIFE")
+         {
+            s_wife = nonroot->get_value();
+         }
+         else
+         if (nrt_code == "MARR")
+         {
+            events[nrt_code] = new Event(nrt_code, "", nonroot);
+         }
+         else
+         if (nrt_code == "DIV")
+         {
+            events[nrt_code] = new Event(nrt_code, "", nonroot);
+         }
+         else
+         if (nrt_code == "CHIL")
+         {
+            s_children.push_back(nonroot->get_value());
+         }
+         else
+         if (nrt_code == "OBJE")
+         {
+            s_objects.push_back(nonroot->get_value());
+         }
+         else
+         {
+            // unexpected code
+            std::cout << "unexpected code for FAM: " << nrt_code << "\n";
+            exit(1);
+         }
+      }
+   }
 }
 
 Family::~Family()
 {
 }
 
-Attribute::Attribute()
+void Family::print(int d)
 {
-}
+   std::cout << indent(d) << "family @" << id << "@ " << "\n";
+   std::cout << indent(d + 1) << "husband " << s_husband << "\n";
+   std::cout << indent(d + 1) << "wife " << s_wife << "\n";
 
-Attribute::~Attribute()
-{
+   for (const auto& [cde, event]: events)
+   {
+      event->print(d + 1);
+   }
+   for (const auto &s_chi: s_children)
+   {
+      std::cout << indent(d + 1) << "child " << s_chi << "\n";
+   }
+   for (const auto &obj: s_objects)
+   {
+      std::cout << indent(d + 1) << "obj " << obj << "\n";
+   }
 }
 
 Event::Event(std::string cde, std::string val, GedNonRoot *nonroot) : code(cde), value(val)
@@ -53,6 +135,27 @@ Event::Event(std::string cde, std::string val, GedNonRoot *nonroot) : code(cde),
          if (nrt_code == "PLAC")
          {
             events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+         }
+         else
+         if (nrt_code == "FORM")
+         {
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+         }
+         else
+         if (nrt_code == "TITL")
+         {
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+         }
+         else
+         if (nrt_code == "TYPE")
+         {
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+         }
+         else
+         {
+            // unexpected code
+            std::cout << "unexpected code for Event: " << nrt_code << "\n";
+            exit(1);
          }
       }
    }
@@ -101,7 +204,25 @@ Individual::Individual(std::string idd, GedRoot *root) : id(idd)
             events[nrt_code] = new Event(nrt_code, "", nonroot);
          }
          else
+         if (nrt_code == "FAMC")
          {
+            s_parents = nonroot->get_value();
+         }
+         else
+         if (nrt_code == "FAMS")
+         {
+            s_offspring.push_back(nonroot->get_value());
+         }
+         else
+         if (nrt_code == "OBJE")
+         {
+            s_objects.push_back(nonroot->get_value());
+         }
+         else
+         {
+            // unexpected code
+            std::cout << "unexpected code for INDI: " << nrt_code << "\n";
+            exit(1);
          }
       }
    }
@@ -117,6 +238,15 @@ void Individual::print(int d)
    for (const auto& [cde, event]: events)
    {
       event->print(d + 1);
+   }
+   std::cout << indent(d + 1) << "parents " << s_parents << "\n";
+   for (const auto &s_off: s_offspring)
+   {
+      std::cout << indent(d + 1) << "offspring " << s_off << "\n";
+   }
+   for (const auto &obj: s_objects)
+   {
+      std::cout << indent(d + 1) << "obj " << obj << "\n";
    }
 }
 
@@ -192,6 +322,18 @@ void Genealogy::print(int d)
    for (const auto& [cde, indiv]: individuals)
    {
       indiv->print(d + 1);
+   }
+
+   std::cout << indent(d) << "families\n";
+   for (const auto& [cde, fam]: families)
+   {
+      fam->print(d + 1);
+   }
+
+   std::cout << indent(d) << "objects\n";
+   for (const auto& [cde, obj]: objects)
+   {
+      obj->print(d + 1);
    }
 }
 

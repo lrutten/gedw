@@ -7,42 +7,6 @@
 
 #include "gedw.h"
 
-class Object
-{
-private:
-   std::string               id;
-   
-public:
-   Object(std::string idd, GedRoot *root);
-   ~Object();
-};
-
-class Individual;
-
-class Family
-{
-private:
-   std::string               id;
-   Individual               *husband;
-   Individual               *wife;
-   std::vector<Individual *> children;
-
-public:
-   Family(std::string idd, GedRoot *root);
-   ~Family();
-};
-
-class Attribute
-{
-private:
-   std::string code;
-   std::string value;
-
-public:
-   Attribute();   
-   ~Attribute();   
-};
-
 class Event
 {
 private:
@@ -56,6 +20,43 @@ public:
    void print(int d);
 };
 
+class Object
+{
+private:
+   std::string                    id;
+   std::map<std::string, Event *> events;
+   
+public:
+   Object(std::string idd, GedRoot *root);
+   ~Object();
+   void print(int d);
+};
+
+
+class Individual;
+
+class Family
+{
+private:
+   std::string               id;
+   std::map<std::string, Event *> events;
+   std::string               s_husband;
+   Individual               *husband;
+   std::string               s_wife;
+   Individual               *wife;
+   std::vector<std::string>  s_children;
+   std::vector<Individual *> children;
+   std::vector<std::string>  s_objects;
+   std::vector<Object *>     objects;
+
+public:
+   Family(std::string idd, GedRoot *root);
+   ~Family();
+   void print(int d);
+};
+
+
+
 class Individual
 {
 private:
@@ -63,8 +64,12 @@ private:
    std::string                    name;
    std::string                    sex;
    std::map<std::string, Event *> events;
+   std::string                    s_parents;
    Family                        *parents;
+   std::vector<std::string>       s_offspring;
    std::vector<Family *>          offspring;
+   std::vector<std::string>       s_objects;
+   std::vector<Object *>          objects;
 
 public:
    Individual(std::string idd, GedRoot *root);
