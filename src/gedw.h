@@ -25,6 +25,10 @@ public:
    {
       return level;
    }
+   const std::vector<GedElement *>  &get_elements()
+   {
+      return elements;
+   }
    void add(GedElement *el);
    virtual void print() = 0;
 };
@@ -52,6 +56,10 @@ private:
 public:
    GedNonRoot(int lvl, std::string cde, std::string val);
    virtual ~GedNonRoot();
+   const std::string &get_value()
+   {
+      return value;
+   }
    virtual void print();
 };
 
@@ -64,6 +72,10 @@ private:
 public:
    void add(GedRoot *rt);
    void print();
+   const std::map<std::string, GedRoot *> &get_roots()
+   {
+      return roots;
+   }
 };
 
 class GedParser

@@ -5,6 +5,7 @@
 
 #include "textfile.h"
 #include "gedw.h"
+#include "genealogy.h"
 
 
 std::vector<std::string> split(const std::string& str)
@@ -293,8 +294,12 @@ void Main::read(std::string filenm)
 
    gedcom->print();
 
+   Genealogy *gene = new Genealogy(gedcom);
+   gene->print(0);
+
    delete gedcom;
    delete parser;
+   delete gene;
 }
 
 
