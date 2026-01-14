@@ -20,6 +20,8 @@ public:
    void print(int d);
 };
 
+class Genealogy;
+
 class Object
 {
 private:
@@ -29,6 +31,7 @@ private:
 public:
    Object(std::string idd, GedRoot *root);
    ~Object();
+   void solve_refs(Genealogy *gen);
    void print(int d);
 };
 
@@ -52,6 +55,7 @@ private:
 public:
    Family(std::string idd, GedRoot *root);
    ~Family();
+   void solve_refs(Genealogy *gen);
    void print(int d);
 };
 
@@ -75,6 +79,7 @@ public:
    Individual(std::string idd, GedRoot *root);
    ~Individual();
    //void add(Event *ev);
+   void solve_refs(Genealogy *gen);
    void print(int d);
 };
 
@@ -110,6 +115,10 @@ private:
 public:   
    Genealogy(GedW *gedw);
    ~Genealogy();
+   Individual *get_indi(std::string ref);
+   Family     *get_fam(std::string ref);
+   Object     *get_obje(std::string ref);
+   void solve_refs();
    void print(int d);
 };
 

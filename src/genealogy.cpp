@@ -39,6 +39,10 @@ Object::~Object()
 {
 }
 
+void Object::solve_refs(Genealogy *gen)
+{
+}
+
 void Object::print(int d)
 {
    std::cout << indent(d) << "object @" << id << "@ " << "\n";
@@ -97,6 +101,37 @@ Family::Family(std::string idd, GedRoot *root) : id(idd)
 
 Family::~Family()
 {
+}
+
+void Family::solve_refs(Genealogy *gen)
+{
+   if (s_husband != "")
+   {
+      husband = gen->get_indi(s_husband);
+   }
+   else
+   {
+      husband = nullptr;
+   }
+
+   if (s_wife != "")
+   {
+      wife = gen->get_indi(s_wife);
+   }
+   else
+   {
+      wife = nullptr;
+   }
+   
+   for (std::string chld: s_children)
+   {
+      children.push_back(gen->get_indi(chld));
+   }
+
+   for (std::string obj: s_objects)
+   {
+      objects.push_back(gen->get_obje(obj));
+   }
 }
 
 void Family::print(int d)
@@ -232,6 +267,26 @@ Individual::~Individual()
 {
 }
 
+
+void Individual::solve_refs(Genealogy *gen)
+{
+   std::cout << "s_parents " << s_parents << "\n";
+   if (s_parents != "")
+   {
+      parents   = gen->get_fam(s_parents);
+   }
+
+   for (std::string offspr: s_offspring)
+   {
+      offspring.push_back(gen->get_fam(offspr));
+   }
+
+   for (std::string obj: s_objects)
+   {
+      objects.push_back(gen->get_obje(obj));
+   }
+}
+
 void Individual::print(int d)
 {
    std::cout << indent(d) << "indi @" << id << "@ " << name << " " << sex << "\n";
@@ -278,6 +333,11 @@ Genealogy::Genealogy(GedW *gedw)
    {
       std::cout << id << "\n";
       
+      if (id == "")
+      {
+         std::cout << "id empty\n";
+      }
+
       if (root->get_code() == "INDI")
       {
          std::cout << "   INDI" << "\n";
@@ -287,9 +347,10 @@ Genealogy::Genealogy(GedW *gedw)
       else
       if (root->get_code() == "FAM")
       {
-         std::cout << "   FAM" << "\n";
+         std::cout << "   FAM " << id << "\n";
          Family *fam = new Family(id, root);
          families[id] = fam;
+         std::cout << "   size " << families.size() << "\n";
       }
       else
       if (root->get_code() == "OBJE")
@@ -308,6 +369,94 @@ Genealogy::Genealogy(GedW *gedw)
 
 Genealogy::~Genealogy()
 {
+}
+
+
+std::string no_at(std::string rf)
+{
+   if (rf[0] == '@')
+   {
+      rf.erase(0, 1);
+      rf.erase(rf.end() - 1,  rf.end());
+   }
+   return rf;
+}
+
+Individual *Genealogy::get_indi(std::string rf)
+{
+   std::string ref = no_at(rf); 
+   if (individuals.contains(ref))
+   {
+      return individuals[ref];
+   }
+   else
+   {
+      std::cout << "individual ref |" << ref << "| not found\n";
+      exit(1);
+   }
+}
+
+Family *Genealogy::get_fam(std::string rf)
+{
+   std::string ref = no_at(rf); 
+   if (families.contains(ref))
+   {
+      return families[no_at(ref)];
+   }
+   else
+   {
+      std::cout << "family ref |" << ref << "| not found\n";
+      exit(1);
+   }
+}
+
+Object *Genealogy::get_obje(std::string rf)
+{
+   std::string ref = no_at(rf); 
+   if (objects.contains(ref))
+   {
+      return objects[no_at(ref)];
+   }
+   else
+   {
+      std::cout << "object ref |" << ref << "| not found\n";
+      exit(1);
+   }
+}
+
+
+void Genealogy::solve_refs()
+{
+   std::cout << "solve families " << families.size() << "\n";
+   for (const auto& [cde, indiv]: individuals)
+   {
+      indiv->solve_refs(this);
+   }
+
+   std::cout << "solve families " << families.size() << "\n";
+   for (const auto& [cde, fam]: families)
+   {
+      fam->print(1);
+   }
+
+   for (const auto& [cde, fam]: families)
+   {
+      if (cde == "")
+      {
+         std::cout << "cde empty\n";
+      }
+      if (fam == nullptr)
+      {
+         std::cout << "fam nullptr\n";
+      }
+      std::cout << "solve fam " << cde << "\n";
+      fam->solve_refs(this);
+   }
+
+   for (const auto& [cde, obj]: objects)
+   {
+      obj->solve_refs(this);
+   }
 }
 
 void Genealogy::print(int d)
