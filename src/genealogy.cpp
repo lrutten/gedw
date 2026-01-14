@@ -657,7 +657,7 @@ void Genealogy::to_html()
    data["site"] = gen_js;
    data["menu"] = menu_js;
 
-   std::cout << menu_js << "\n";
+   std::cout << data << "\n";
 
    // Or directly read a template file
    inja::Template temp = env.parse_template("./templates/bootstrap5/individuals-a.thtml");
