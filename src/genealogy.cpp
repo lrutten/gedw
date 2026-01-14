@@ -1,5 +1,7 @@
 #include <iostream>
+#include <tuple>
 
+#include "inja.hpp"
 #include "gedw.h"
 #include "genealogy.h"
 
@@ -362,6 +364,14 @@ Surname::~Surname()
 {
 }
 
+void Surname::add(Individual *indi)
+{
+   std::string gn_name = indi->get_givenname();
+   gn_name += "-";
+   gn_name += indi->get_id();
+   std::cout << "        add indi to surname " << gn_name << "\n";
+}
+
 Letter::Letter(char ltr) : letter(ltr)
 {
 }
@@ -370,13 +380,15 @@ Letter::~Letter()
 {
 }
 
-void Letter::add(Individual *indi, std::string gn_name, std::string sr_name)
+void Letter::add(Individual *indi)
 {
+   std::string sr_name = indi->get_surname();
    if (!surnames.contains(sr_name))
    {
       surnames[sr_name] = new Surname();
       std::cout << "         add surname " << sr_name << "\n";
    }
+   surnames[sr_name]->add(indi);
 }
 
 Genealogy::Genealogy(GedW *gedw)
@@ -555,7 +567,7 @@ void Genealogy::sort_individuals()
          if (first >= 'A' && first <= 'Z')
          {
             Letter *ltr = letters[first];
-            ltr->add(indiv, given_name, sur_name);
+            ltr->add(indiv);
          }
       }
       else
@@ -590,5 +602,65 @@ void Genealogy::print(int d)
    {
       obj->print(d + 1);
    }
+}
+
+nlohmann::json Genealogy::to_json()
+{
+   // nlohmann::json letter_js = nlohmann::json::array();
+   nlohmann::json letters_js;
+   int i = 0;
+   for (const auto& [ch_ltr, letter]: letters)
+   {
+      std::string ltr = "";
+      ltr += ch_ltr;
+      letters_js[i] = ltr;
+      i++;
+   }
+   
+   nlohmann::json genealogy_js;
+   genealogy_js["letters"] = letters_js;
+
+   nlohmann::json data_js;
+   data_js["genealogy"] = genealogy_js;
+   
+   return data_js;
+}
+
+
+void Genealogy::to_html()
+{
+   std::vector<std::tuple<std::string, std::string>> menu
+   {
+      { "individuals_a.html", "Individuals" },
+      { "places.html",        "Places" },
+      { "families.html",      "Families" },
+      { "surnames.html",      "Surnames" },
+      { "sources.html",       "Sources" },
+      { "statistics.html",    "Statistics" }
+   };
+
+   nlohmann::json menu_js;
+   int i = 0;
+   for (auto punt: menu)
+   {
+      menu_js[i][0] = get<0>(punt);
+      menu_js[i][1] = get<1>(punt);
+      i++;
+   }
+   
+   std::string fn = "site/individual_a.html";
+   inja::Environment env;
+
+   
+   nlohmann::json gen_js = to_json();
+   nlohmann::json data;
+   data["site"] = gen_js;
+   data["menu"] = menu_js;
+
+   std::cout << menu_js << "\n";
+
+   // Or directly read a template file
+   inja::Template temp = env.parse_template("./templates/bootstrap5/individuals-a.thtml");
+   env.write(temp, data, fn);
 }
 

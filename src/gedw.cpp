@@ -298,6 +298,8 @@ void Main::read(std::string filenm)
    gene->sort_individuals();
    gene->solve_refs();
    gene->print(0);
+   std::cout << gene->to_json() << "\n";
+   gene->to_html();
 
    delete gedcom;
    delete parser;

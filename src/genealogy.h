@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 
+#include "inja.hpp"
 #include "gedw.h"
 
 class Event
@@ -78,6 +79,10 @@ private:
 public:
    Individual(std::string idd, GedRoot *root);
    ~Individual();
+   std::string get_id()
+   {
+      return id;
+   }
    std::string get_name()
    {
       return name;
@@ -97,6 +102,7 @@ private:
 public:
    Surname();
    ~Surname();
+   void add(Individual *indi);
 };
 
 class Letter
@@ -108,7 +114,7 @@ private:
 public:
    Letter(char ltr);
    ~Letter();
-   void add(Individual *indi, std::string gn_name, std::string sr_name);
+   void add(Individual *indi);
 };
 
 class Genealogy
@@ -128,6 +134,8 @@ public:
    void solve_refs();
    void sort_individuals();
    void print(int d);
+   nlohmann::json to_json();
+   void to_html();
 };
 
 #endif
