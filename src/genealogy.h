@@ -84,6 +84,8 @@ public:
    }
    //void add(Event *ev);
    void solve_refs(Genealogy *gen);
+   std::string get_givenname();
+   std::string get_surname();
    void print(int d);
 };
 

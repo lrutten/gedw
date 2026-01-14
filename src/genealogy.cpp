@@ -13,6 +13,22 @@ std::string indent(int d)
    return indnt;
 }
 
+std::string trim(std::string s)
+{
+   // begin
+   while (s.size() > 0 && s[0] == ' ')
+   {
+      s.erase(0, 1);
+   }
+   
+   // end
+   while (s.size() > 0 && s[s.size() - 1] == ' ')
+   {
+      s.erase(s.end() - 1,  s.end());
+   }
+   return s;
+}
+
 Object::Object(std::string idd, GedRoot *root) : id(idd)
 {
    for (GedElement *el: root->get_elements())
@@ -287,6 +303,39 @@ void Individual::solve_refs(Genealogy *gen)
    }
 }
 
+std::string Individual::get_givenname()
+{
+   std::string full_name = trim(get_name());
+      
+   // strip end '/'
+   full_name.erase(full_name.end() - 1, full_name.end());
+      
+   std::string given_name = full_name;
+   int i = 0;
+   while (given_name[i] != '/')
+   {
+      i++;
+   }
+   given_name.erase(i, given_name.size());
+   return given_name;
+}
+
+std::string Individual::get_surname()
+{
+   std::string full_name = trim(get_name());
+      
+   // strip end '/'
+   full_name.erase(full_name.end() - 1, full_name.end());
+      
+   std::string sur_name   = full_name;
+   while (sur_name[0] != '/')
+   {
+      sur_name.erase(0, 1);
+   }
+   sur_name.erase(0, 1);
+   return sur_name;
+}
+
 void Individual::print(int d)
 {
    std::cout << indent(d) << "indi @" << id << "@ " << name << " " << sex << "\n";
@@ -462,22 +511,6 @@ void Genealogy::solve_refs()
    }
 }
 
-std::string trim(std::string s)
-{
-   // begin
-   while (s.size() > 0 && s[0] == ' ')
-   {
-      s.erase(0, 1);
-   }
-   
-   // end
-   while (s.size() > 0 && s[s.size() - 1] == ' ')
-   {
-      s.erase(s.end() - 1,  s.end());
-   }
-   return s;
-}
-
 void Genealogy::sort_individuals()
 {
    for (char letter = 'A'; letter <= 'Z'; letter++)
@@ -488,6 +521,7 @@ void Genealogy::sort_individuals()
    
    for (const auto& [cde, indiv]: individuals)
    {
+      /*
       std::string full_name = trim(indiv->get_name());
       
       // strip end '/'
@@ -511,7 +545,9 @@ void Genealogy::sort_individuals()
       }
       given_name.erase(i, given_name.size());
       std::cout << "   " << given_name << "\n";
-      
+       */
+      std::string given_name = indiv->get_givenname();
+      std::string sur_name   = indiv->get_surname();
       if (sur_name.size() > 0)
       {
          char first = std::toupper(sur_name[0]);
