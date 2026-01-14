@@ -295,6 +295,7 @@ void Main::read(std::string filenm)
    gedcom->print();
 
    Genealogy *gene = new Genealogy(gedcom);
+   gene->sort_individuals();
    gene->solve_refs();
    gene->print(0);
 

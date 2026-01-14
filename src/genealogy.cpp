@@ -321,14 +321,17 @@ Letter::~Letter()
 {
 }
 
+void Letter::add(Individual *indi, std::string gn_name, std::string sr_name)
+{
+   if (!surnames.contains(sr_name))
+   {
+      surnames[sr_name] = new Surname();
+      std::cout << "         add surname " << sr_name << "\n";
+   }
+}
+
 Genealogy::Genealogy(GedW *gedw)
 {
-   for (char letter = 'A'; letter <= 'Z'; letter++)
-   {
-      Letter *ltr = new Letter(letter);
-      letters[letter] = ltr;
-   }
-   
    for (const auto &[id, root]: gedw->get_roots())
    {
       std::cout << id << "\n";
@@ -456,6 +459,73 @@ void Genealogy::solve_refs()
    for (const auto& [cde, obj]: objects)
    {
       obj->solve_refs(this);
+   }
+}
+
+std::string trim(std::string s)
+{
+   // begin
+   while (s.size() > 0 && s[0] == ' ')
+   {
+      s.erase(0, 1);
+   }
+   
+   // end
+   while (s.size() > 0 && s[s.size() - 1] == ' ')
+   {
+      s.erase(s.end() - 1,  s.end());
+   }
+   return s;
+}
+
+void Genealogy::sort_individuals()
+{
+   for (char letter = 'A'; letter <= 'Z'; letter++)
+   {
+      Letter *ltr = new Letter(letter);
+      letters[letter] = ltr;
+   }
+   
+   for (const auto& [cde, indiv]: individuals)
+   {
+      std::string full_name = trim(indiv->get_name());
+      
+      // strip end '/'
+      full_name.erase(full_name.end() - 1, full_name.end());
+      std::cout << "sort " << full_name << "\n";
+      
+      std::string given_name = full_name;
+      std::string sur_name   = full_name;
+      
+      while (sur_name[0] != '/')
+      {
+         sur_name.erase(0, 1);
+      }
+      sur_name.erase(0, 1);
+      std::cout << "   " << sur_name << "\n";
+
+      int i = 0;
+      while (given_name[i] != '/')
+      {
+         i++;
+      }
+      given_name.erase(i, given_name.size());
+      std::cout << "   " << given_name << "\n";
+      
+      if (sur_name.size() > 0)
+      {
+         char first = std::toupper(sur_name[0]);
+         std::cout << "      " << first << "\n";
+         if (first >= 'A' && first <= 'Z')
+         {
+            Letter *ltr = letters[first];
+            ltr->add(indiv, given_name, sur_name);
+         }
+      }
+      else
+      {
+         std::cout << "      no surname\n";
+      }
    }
 }
 
