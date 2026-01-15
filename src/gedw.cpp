@@ -6,6 +6,7 @@
 #include "textfile.h"
 #include "gedw.h"
 #include "genealogy.h"
+#include "website.h"
 
 
 std::vector<std::string> split(const std::string& str)
@@ -299,11 +300,14 @@ void Main::read(std::string filenm)
    gene->solve_refs();
    gene->print(0);
    std::cout << gene->to_json() << "\n";
-   gene->to_html();
+   
+   Website *web = new Website(gene);
+   web->to_html();
 
    delete gedcom;
    delete parser;
    delete gene;
+   delete web;
 }
 
 
