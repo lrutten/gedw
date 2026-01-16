@@ -45,17 +45,18 @@ void Website::to_html()
 {
    nlohmann::json gen_js = genealogy->to_json();
    nlohmann::json data;
-   data["site"] = gen_js;
+   data["genealogy"] = gen_js;
    data["menu"] = make_menu();
 
+   std::cout << "-<--------------------------\n";
    std::cout << data << "\n";
+   std::cout << "->--------------------------\n";
 
    // read a template file
    std::string fn = "site/surnames.html";
    inja::Environment env;
 
    // The type of args is vector of json*
-   
    std::string current = "surnames";
    env.add_callback("isactive", 1, [current](inja::Arguments &args)
    {

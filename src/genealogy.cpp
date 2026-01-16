@@ -356,8 +356,14 @@ void Individual::print(int d)
    }
 }
 
-Surname::Surname()
+
+int Surname::ctr = 0;
+
+Surname::Surname(std::string sr_name) : name(sr_name)
 {
+   ctr++;
+   id = "sr";
+   id += std::to_string(ctr);
 }
 
 Surname::~Surname()
@@ -370,6 +376,7 @@ void Surname::add(Individual *indi)
    gn_name += "-";
    gn_name += indi->get_id();
    std::cout << "        add indi to surname " << gn_name << "\n";
+   individuals[gn_name] = indi;
 }
 
 Letter::Letter(char ltr) : letter(ltr)
@@ -385,7 +392,7 @@ void Letter::add(Individual *indi)
    std::string sr_name = indi->get_surname();
    if (!surnames.contains(sr_name))
    {
-      surnames[sr_name] = new Surname();
+      surnames[sr_name] = new Surname(sr_name);
       std::cout << "         add surname " << sr_name << "\n";
    }
    surnames[sr_name]->add(indi);
@@ -533,31 +540,6 @@ void Genealogy::sort_individuals()
    
    for (const auto& [cde, indiv]: individuals)
    {
-      /*
-      std::string full_name = trim(indiv->get_name());
-      
-      // strip end '/'
-      full_name.erase(full_name.end() - 1, full_name.end());
-      std::cout << "sort " << full_name << "\n";
-      
-      std::string given_name = full_name;
-      std::string sur_name   = full_name;
-      
-      while (sur_name[0] != '/')
-      {
-         sur_name.erase(0, 1);
-      }
-      sur_name.erase(0, 1);
-      std::cout << "   " << sur_name << "\n";
-
-      int i = 0;
-      while (given_name[i] != '/')
-      {
-         i++;
-      }
-      given_name.erase(i, given_name.size());
-      std::cout << "   " << given_name << "\n";
-       */
       std::string given_name = indiv->get_givenname();
       std::string sur_name   = indiv->get_surname();
       if (sur_name.size() > 0)
@@ -612,18 +594,36 @@ nlohmann::json Genealogy::to_json()
    for (const auto& [ch_ltr, letter]: letters)
    {
       std::string ltr = "";
-      ltr += ch_ltr;
-      letters_js[i] = ltr;
+      ltr += tolower(ch_ltr);
+
+      nlohmann::json letter_js;
+      letter_js["letter"] = ltr;
+      
+      int j = 0;
+      // make an empty array
+      letter_js["surnames"] = nlohmann::json::array(); 
+      for (const auto& [s_srnm, srnm]: letter->get_surnames())
+      {
+         nlohmann::json sn = nlohmann::json::object();
+         sn["id"]   = srnm->get_id();
+         sn["name"] = srnm->get_name();
+         sn["size"] = srnm->size();
+         letter_js["surnames"][j] = sn; 
+         j++;
+      }
+
+      letters_js[i] = letter_js;
       i++;
    }
    
    nlohmann::json genealogy_js;
    genealogy_js["letters"] = letters_js;
 
-   nlohmann::json data_js;
-   data_js["genealogy"] = genealogy_js;
+   //nlohmann::json data_js;
+   //data_js["genealogy"] = genealogy_js;
    
-   return data_js;
+   //return data_js;
+   return genealogy_js;
 }
 
 

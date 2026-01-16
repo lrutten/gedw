@@ -97,11 +97,26 @@ public:
 class Surname
 {
 private:
+   static int                          ctr;
+   std::string                         id;
+   std::string                         name;
    std::map<std::string, Individual *> individuals;
    
 public:
-   Surname();
+   Surname(std::string sr_name);
    ~Surname();
+   std::string get_id()
+   {
+      return id;
+   }
+   std::string get_name()
+   {
+      return name;
+   }
+   int size()
+   {
+      return individuals.size();
+   }
    void add(Individual *indi);
 };
 
@@ -115,6 +130,10 @@ public:
    Letter(char ltr);
    ~Letter();
    void add(Individual *indi);
+   std::map<std::string, Surname *> get_surnames()
+   {
+      return surnames;
+   }
 };
 
 class Genealogy

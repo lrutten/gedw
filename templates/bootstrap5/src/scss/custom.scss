@@ -1,0 +1,27 @@
+// Custom.scss
+
+@use "sass:map";
+
+//
+// Place variable overrides first, then import just the styles you need. Note that some stylesheets are required no matter what.
+
+// Toggle global options, is het volgende nodig?
+//$enable-gradients: true;
+//$enable-shadows: true;
+
+//$offcanvas-box-shadow: 0 1rem 3rem rgba(0, 0, 0, .175);
+
+
+@import "../node_modules/bootstrap/scss/bootstrap";
+
+$theme-colors: (
+  "primary": #003300,
+  "secondary": #336600,
+  "danger": red //#ff4136
+);
+
+$grijs-800: #343a40;
+
+$body-bg:                   #fefefe;
+$body-color:                $grijs-800;
+
