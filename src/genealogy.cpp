@@ -31,7 +31,98 @@ std::string trim(std::string s)
    return s;
 }
 
-Object::Object(std::string idd, GedRoot *root) : id(idd)
+Date::Date(std::string gd) : geddate(gd)
+{
+}
+
+Date::~Date()
+{
+}
+
+std::string Date::get_yyyymmdd()
+{
+   std::vector<std::string> parts = split(geddate);
+   
+   std::string yyyymmdd = "";
+   yyyymmdd += parts[2];
+   std::string month;
+   if (parts[1] == "JAN")
+   {
+      month = "01"; 
+   }
+   else
+   if (parts[1] == "FEB")
+   {
+      month = "02"; 
+   }
+   else
+   if (parts[1] == "MAR")
+   {
+      month = "03"; 
+   }
+   else
+   if (parts[1] == "APR")
+   {
+      month = "04"; 
+   }
+   else
+   if (parts[1] == "MAY")
+   {
+      month = "05"; 
+   }
+   else
+   if (parts[1] == "JUN")
+   {
+      month = "06"; 
+   }
+   else
+   if (parts[1] == "JUL")
+   {
+      month = "07"; 
+   }
+   else
+   if (parts[1] == "AUG")
+   {
+      month = "08"; 
+   }
+   else
+   if (parts[1] == "SEP")
+   {
+      month = "09"; 
+   }
+   else
+   if (parts[1] == "OCT")
+   {
+      month = "10"; 
+   }
+   else
+   if (parts[1] == "NOV")
+   {
+      month = "11"; 
+   }
+   else
+   if (parts[1] == "DEC")
+   {
+      month = "12"; 
+   }
+   else
+   {
+      //month = "00";
+      
+      std::cout << "wrong gedcom month " << parts.size() << "\n";
+      std::cout << "   geddate " << geddate << "\n";
+      for (std::string pa: parts)
+      {
+            std::cout << "      " << pa << "\n";
+      }
+      exit(1);
+   }
+   yyyymmdd += month;
+   yyyymmdd += parts[0];
+   return yyyymmdd;
+}
+
+Object::Object(std::string idd, GedRoot *root) : FamIndiObj(idd)
 {
    for (GedElement *el: root->get_elements())
    {
@@ -41,7 +132,7 @@ Object::Object(std::string idd, GedRoot *root) : id(idd)
          std::string nrt_code = nonroot->get_code();
          if (nrt_code == "FILE")
          {
-            events[nrt_code] = new Event(nrt_code, "", nonroot);
+            events[nrt_code] = new Event(nrt_code, "", nonroot, this);
          }
          else
          {
@@ -70,7 +161,7 @@ void Object::print(int d)
    }
 }
 
-Family::Family(std::string idd, GedRoot *root) : id(idd)
+Family::Family(std::string idd, GedRoot *root) : FamIndiObj(idd)
 {
    for (GedElement *el: root->get_elements())
    {
@@ -90,12 +181,12 @@ Family::Family(std::string idd, GedRoot *root) : id(idd)
          else
          if (nrt_code == "MARR")
          {
-            events[nrt_code] = new Event(nrt_code, "", nonroot);
+            events[nrt_code] = new Event(nrt_code, "", nonroot, this);
          }
          else
          if (nrt_code == "DIV")
          {
-            events[nrt_code] = new Event(nrt_code, "", nonroot);
+            events[nrt_code] = new Event(nrt_code, "", nonroot, this);
          }
          else
          if (nrt_code == "CHIL")
@@ -172,7 +263,7 @@ void Family::print(int d)
    }
 }
 
-Event::Event(std::string cde, std::string val, GedNonRoot *nonroot) : code(cde), value(val)
+Event::Event(std::string cde, std::string val, GedNonRoot *nonroot, FamIndiObj *fio) : code(cde), value(val), famindiobj(fio)
 {
    for (GedElement *el: nonroot->get_elements())
    {
@@ -182,27 +273,27 @@ Event::Event(std::string cde, std::string val, GedNonRoot *nonroot) : code(cde),
          std::string nrt_code = nonroot->get_code();
          if (nrt_code == "DATE")
          {
-            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot, fio);
          }
          else
          if (nrt_code == "PLAC")
          {
-            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot, fio);
          }
          else
          if (nrt_code == "FORM")
          {
-            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot, fio);
          }
          else
          if (nrt_code == "TITL")
          {
-            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot, fio);
          }
          else
          if (nrt_code == "TYPE")
          {
-            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot);
+            events[nrt_code] = new Event(nrt_code, nonroot->get_value(), nonroot, fio);
          }
          else
          {
@@ -228,8 +319,80 @@ void Event::print(int d)
    }
 }
 
+/**
+ * Search a sub event with a given code
+ * 
+ * @param cde code of the event to be searched
+ */ 
+Event *Event::get(std::string cde)
+{
+   if (cde == code)
+   {
+      return this;
+   }
+   for (const auto& [cdde, event]: events)
+   {
+      Event *ev = event->get(cde);
+      if (ev != nullptr)
+      {
+         return ev;
+      }
+   }
+   return nullptr;
+}
 
-Individual::Individual(std::string idd, GedRoot *root) : id(idd)
+FamIndiObj::FamIndiObj(std::string idd) : id(idd)
+{
+}
+
+FamIndiObj::~FamIndiObj()
+{
+}
+
+/**
+ * Return the leaf event with cde
+ */
+Event *FamIndiObj::get_leaf(std::string cde)
+{
+   for (const auto& [cdde, event]: events)
+   {
+      Event *ev = event->get(cde);
+      if (ev != nullptr)
+      {
+         return ev;
+      }
+   }
+   return nullptr;
+}
+
+/**
+ * Return the top event with cde
+ */
+Event *FamIndiObj::get_top(std::string cde)
+{
+   for (const auto& [cdde, event]: events)
+   {
+      Event *ev = event->get(cde);
+      if (ev != nullptr)
+      {
+         return event;
+      }
+   }
+   return nullptr;
+}
+
+void FamIndiObj::sort_places(Genealogy *gen)
+{
+   Event *place_ev_leaf = get_leaf("PLAC");
+   if (place_ev_leaf != nullptr)
+   {
+      Place *place        = gen->get_place(place_ev_leaf->get_value());
+      Event *place_ev_top = get_top("PLAC");
+      place->add(place_ev_top);
+   }
+}
+
+Individual::Individual(std::string idd, GedRoot *root) : FamIndiObj(idd)
 {
    for (GedElement *el: root->get_elements())
    {
@@ -249,12 +412,14 @@ Individual::Individual(std::string idd, GedRoot *root) : id(idd)
          else
          if (nrt_code == "BIRT")
          {
-            events[nrt_code] = new Event(nrt_code, "", nonroot);
+            Event *ev = new Event(nrt_code, "", nonroot, this);
+            events[nrt_code] = ev;
          }
          else
          if (nrt_code == "DEAT")
          {
-            events[nrt_code] = new Event(nrt_code, "", nonroot);
+            Event *ev = new Event(nrt_code, "", nonroot, this);
+            events[nrt_code] = ev;
          }
          else
          if (nrt_code == "FAMC")
@@ -355,6 +520,49 @@ void Individual::print(int d)
       std::cout << indent(d + 1) << "obj " << obj << "\n";
    }
 }
+
+
+int Place::ctr = 0;
+
+Place::Place(std::string pl_name) : name(pl_name)
+{
+   ctr++;
+   id = "pl";
+   id += std::to_string(ctr);
+}
+
+Place::~Place()
+{
+}
+
+void Place::add(Event *ev)
+{
+   Event *ev_date = ev->get("DATE");
+   if (ev_date != nullptr)
+   {
+      Date *date = new Date(ev_date->get_value());
+      
+      std::cout << "        add event to place " << date->get_yyyymmdd() << "\n";
+      events[date->get_yyyymmdd()] = ev;
+      delete date;
+   }
+   else
+   {
+      std::cout << "        add event to place nodate\n";
+      events["nodate"] = ev;
+   }
+}
+
+void Place::print(int d)
+{
+   std::cout << indent(d) << "place " << id << " " << name << "\n";
+
+   for (const auto &[cde, event]: events)
+   {
+      event->print(d + 1);
+   }
+}
+
 
 
 int Surname::ctr = 0;
@@ -495,6 +703,19 @@ Object *Genealogy::get_obje(std::string rf)
    }
 }
 
+Place *Genealogy::get_place(std::string name)
+{
+   if (places.contains(name))
+   {
+      return places[name];
+   }
+   else
+   {
+      Place *place = new Place(name);
+      places[name] = place;
+      return place;
+   }
+}
 
 void Genealogy::solve_refs()
 {
@@ -537,6 +758,9 @@ void Genealogy::sort_individuals()
       Letter *ltr = new Letter(letter);
       letters[letter] = ltr;
    }
+   char sym = '#';
+   Letter *ltr_sym = new Letter(sym);
+   letters[sym] = ltr_sym;
    
    for (const auto& [cde, indiv]: individuals)
    {
@@ -551,11 +775,28 @@ void Genealogy::sort_individuals()
             Letter *ltr = letters[first];
             ltr->add(indiv);
          }
+         else
+         {
+            ltr_sym->add(indiv);
+         }
       }
       else
       {
          std::cout << "      no surname\n";
+         ltr_sym->add(indiv);
       }
+   }
+}
+
+void Genealogy::sort_places()
+{
+   for (const auto& [cde, indiv]: individuals)
+   {
+      indiv->sort_places(this);
+   }
+   for (const auto& [cde, fam]: families)
+   {
+      fam->sort_places(this);
    }
 }
 
@@ -583,6 +824,12 @@ void Genealogy::print(int d)
    for (const auto& [cde, obj]: objects)
    {
       obj->print(d + 1);
+   }
+
+   std::cout << indent(d) << "places\n";
+   for (const auto& [cde, plac]: places)
+   {
+      plac->print(d + 1);
    }
 }
 

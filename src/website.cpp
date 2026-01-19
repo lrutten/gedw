@@ -41,7 +41,7 @@ nlohmann::json Website::make_menu()
    return menu_js;
 }
 
-void Website::to_html()
+void Website::to_html_surnames()
 {
    nlohmann::json gen_js = genealogy->to_json();
    nlohmann::json data;
@@ -83,5 +83,61 @@ void Website::to_html()
 
    inja::Template temp = env.parse_template("./templates/bootstrap5/surnames.thtml");
    env.write(temp, data, fn);
+}
+
+
+void Website::to_html_individuals()
+{
+   nlohmann::json gen_js = genealogy->to_json();
+   
+   
+   for (const auto& [ch_ltr, letter]: genealogy->get_letters())
+   {
+      nlohmann::json data;
+      data["genealogy"] = gen_js;
+      data["menu"] = make_menu();
+
+      std::cout << "-<--------------------------\n";
+      std::cout << data << "\n";
+      std::cout << "->--------------------------\n";
+
+      inja::Environment env;
+
+      // The type of args is vector of json*
+      std::string current = "individuals_a";
+      env.add_callback("isactive", 1, [current](inja::Arguments &args)
+      {
+         std::string item = args.at(0)->get<std::string>();
+         std::cout << "isactive " << item << "\n";
+         if (item == current)
+         {
+            std::cout << "   true\n";
+            return true;
+         }
+         else
+         {
+            std::cout << "   false\n";
+            return false;
+         }
+      });
+    
+      env.add_callback("log", 1, [](inja::Arguments &args)
+      {
+         std::string msg = args.at(0)->get<std::string>();
+         std::cout << "log " << msg << "\n";
+         return true;
+      });
+
+      std::string fn = "site/surnames.html";
+      inja::Template temp = env.parse_template("./templates/bootstrap5/surnames.thtml");
+      env.write(temp, data, fn);
+   }
+}
+
+
+
+void Website::to_html()
+{
+   to_html_surnames();
 }
 

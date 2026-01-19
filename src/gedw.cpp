@@ -298,6 +298,8 @@ void Main::read(std::string filenm)
    Genealogy *gene = new Genealogy(gedcom);
    gene->sort_individuals();
    gene->solve_refs();
+   gene->sort_places();
+
    gene->print(0);
    //std::cout << gene->to_json() << "\n";
    
@@ -322,8 +324,8 @@ int main(int argc, char** argv)
    }
    else
    {
-      //mn->read("stamboom-walbers-gijsbers.ged");
-      mn->read("stamboom-alles.ged");
+      mn->read("stamboom-walbers-gijsbers.ged");
+      //mn->read("stamboom-alles.ged");
    }
    delete mn;
 

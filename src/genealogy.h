@@ -8,26 +8,67 @@
 #include "inja.hpp"
 #include "gedw.h"
 
+class Date
+{
+private:
+   std::string geddate; /// date in Gedcom format
+   
+public:
+   Date(std::string gd);
+   ~Date();
+   std::string get_yyyymmdd();
+};
+
+class FamIndiObj;
+
 class Event
 {
 private:
    std::string                    code;
    std::string                    value;
    std::map<std::string, Event *> events;
+   FamIndiObj                    *famindiobj;
 
 public:
-   Event(std::string cde, std::string val, GedNonRoot *nonroot);
+   Event(std::string cde, std::string val, GedNonRoot *nonroot, FamIndiObj *fio);
    ~Event();
+   FamIndiObj *get_famindiobj()
+   {
+      return famindiobj;
+   }
    void print(int d);
+   Event *get(std::string cde);
+   std::string get_value()
+   {
+      return value;
+   }
 };
 
+class Object;
 class Genealogy;
 
-class Object
+class FamIndiObj
 {
-private:
+protected:
    std::string                    id;
    std::map<std::string, Event *> events;
+   //std::vector<std::string>       s_objects;
+   //std::vector<Object *>          objects;
+
+public:
+   FamIndiObj(std::string idd);
+   ~FamIndiObj();
+   void sort_places(Genealogy *gen);
+   Event *get_leaf(std::string cde);
+   Event *get_top(std::string cde);
+};
+
+
+class Object : public FamIndiObj
+{
+private:
+   //std::string                    id;
+   //std::map<std::string, Event *> events;
    
 public:
    Object(std::string idd, GedRoot *root);
@@ -39,11 +80,11 @@ public:
 
 class Individual;
 
-class Family
+class Family : public FamIndiObj
 {
 private:
-   std::string               id;
-   std::map<std::string, Event *> events;
+   //std::string               id;
+   //std::map<std::string, Event *> events;
    std::string               s_husband;
    Individual               *husband;
    std::string               s_wife;
@@ -62,13 +103,13 @@ public:
 
 
 
-class Individual
+class Individual : public FamIndiObj
 {
 private:
-   std::string                    id;
+   //std::string                    id;
    std::string                    name;
    std::string                    sex;
-   std::map<std::string, Event *> events;
+   //std::map<std::string, Event *> events;
    std::string                    s_parents;
    Family                        *parents;
    std::vector<std::string>       s_offspring;
@@ -91,6 +132,33 @@ public:
    void solve_refs(Genealogy *gen);
    std::string get_givenname();
    std::string get_surname();
+   void print(int d);
+};
+
+class Place
+{
+private:
+   static int                     ctr;
+   std::string                    id;
+   std::string                    name;
+   std::map<std::string, Event *> events;
+   
+public:
+   Place(std::string sr_name);
+   ~Place();
+   std::string get_id()
+   {
+      return id;
+   }
+   std::string get_name()
+   {
+      return name;
+   }
+   int size()
+   {
+      return events.size();
+   }
+   void add(Event *ev);
    void print(int d);
 };
 
@@ -143,6 +211,7 @@ private:
    std::map<std::string, Family *>     families;
    std::map<std::string, Object *>     objects;
    std::map<char, Letter *>            letters;
+   std::map<std::string, Place *>      places;
    
 public:   
    Genealogy(GedW *gedw);
@@ -150,8 +219,14 @@ public:
    Individual *get_indi(std::string ref);
    Family     *get_fam(std::string ref);
    Object     *get_obje(std::string ref);
+   Place      *get_place(std::string name);
+   std::map<char, Letter *> get_letters()
+   {
+      return letters;
+   }
    void solve_refs();
    void sort_individuals();
+   void sort_places();
    void print(int d);
    nlohmann::json to_json();
    void to_html();
