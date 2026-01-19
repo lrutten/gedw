@@ -58,6 +58,10 @@ protected:
 public:
    FamIndiObj(std::string idd);
    ~FamIndiObj();
+   std::string get_id()
+   {
+      return id;
+   }
    void sort_places(Genealogy *gen);
    Event *get_leaf(std::string cde);
    Event *get_top(std::string cde);

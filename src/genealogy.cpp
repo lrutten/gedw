@@ -41,69 +41,98 @@ Date::~Date()
 
 std::string Date::get_yyyymmdd()
 {
+   std::string day;
+   std::string month_3ltr;
+   std::string year;
+   
    std::vector<std::string> parts = split(geddate);
+   if (parts.size() == 1)
+   {
+      // only year
+      return parts[0];
+   }
+   else
+   if (parts.size() == 2)
+   {
+      day        = "";
+      month_3ltr = parts[0];
+      year       = parts[1];
+   }
+   else
+   if (parts.size() == 3)
+   {
+      day        = parts[0];
+      month_3ltr = parts[1];
+      year       = parts[2];
+   }
    
    std::string yyyymmdd = "";
-   yyyymmdd += parts[2];
+   yyyymmdd += year;
    std::string month;
-   if (parts[1] == "JAN")
+   if (month_3ltr == "JAN")
    {
       month = "01"; 
    }
    else
-   if (parts[1] == "FEB")
+   if (month_3ltr == "FEB")
    {
       month = "02"; 
    }
    else
-   if (parts[1] == "MAR")
+   if (month_3ltr == "MAR")
    {
       month = "03"; 
    }
    else
-   if (parts[1] == "APR")
+   if (month_3ltr == "APR")
    {
       month = "04"; 
    }
    else
-   if (parts[1] == "MAY")
+   if (month_3ltr == "MAY")
    {
       month = "05"; 
    }
    else
-   if (parts[1] == "JUN")
+   if (month_3ltr == "JUN")
    {
       month = "06"; 
    }
    else
-   if (parts[1] == "JUL")
+   if (month_3ltr == "JUL")
    {
       month = "07"; 
    }
    else
-   if (parts[1] == "AUG")
+   if (month_3ltr == "AUG")
    {
       month = "08"; 
    }
    else
-   if (parts[1] == "SEP")
+   if (month_3ltr == "SEP")
    {
       month = "09"; 
    }
    else
-   if (parts[1] == "OCT")
+   if (month_3ltr == "OCT")
    {
       month = "10"; 
    }
    else
-   if (parts[1] == "NOV")
+   if (month_3ltr == "NOV")
    {
       month = "11"; 
    }
    else
-   if (parts[1] == "DEC")
+   if (month_3ltr == "DEC")
    {
       month = "12"; 
+   }
+   else
+   if (month_3ltr == "EST" || month_3ltr == "AFT" || month_3ltr == "BEF")
+   {
+      // return only the year
+      return yyyymmdd;
    }
    else
    {
@@ -118,7 +147,8 @@ std::string Date::get_yyyymmdd()
       exit(1);
    }
    yyyymmdd += month;
-   yyyymmdd += parts[0];
+   yyyymmdd += day;
+
    return yyyymmdd;
 }
 
@@ -311,7 +341,13 @@ Event::~Event()
 
 void Event::print(int d)
 {
-   std::cout << indent(d) << "event " << code << " " << value << "\n";
+   std::string famindiobj_id = "";
+   if (famindiobj != nullptr)
+   {
+      famindiobj_id = famindiobj->get_id();
+   }
+
+   std::cout << indent(d) << "event " << code << " " << value << " " << famindiobj_id << "\n";
 
    for (const auto& [cde, event]: events)
    {
