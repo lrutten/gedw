@@ -104,7 +104,8 @@ void Website::to_html_individuals()
       inja::Environment env;
 
       // The type of args is vector of json*
-      std::string current = "individuals_a";
+      std::string current = "";
+      current += toupper(ch_ltr);
       env.add_callback("isactive", 1, [current](inja::Arguments &args)
       {
          std::string item = args.at(0)->get<std::string>();
@@ -128,8 +129,18 @@ void Website::to_html_individuals()
          return true;
       });
 
-      std::string fn = "site/surnames.html";
-      inja::Template temp = env.parse_template("./templates/bootstrap5/surnames.thtml");
+      char chr_letter_low = std::tolower(ch_ltr);
+      std::string fn = "site/individuals_";
+      if (ch_ltr == '#')
+      {
+         fn += "symbol";
+      }
+      else
+      {
+         fn += chr_letter_low;
+      }
+      fn += ".html";
+      inja::Template temp = env.parse_template("./templates/bootstrap5/individuals.thtml");
       env.write(temp, data, fn);
    }
 }
@@ -139,5 +150,6 @@ void Website::to_html_individuals()
 void Website::to_html()
 {
    to_html_surnames();
+   to_html_individuals();
 }
 

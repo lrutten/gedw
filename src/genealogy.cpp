@@ -347,7 +347,13 @@ void Event::print(int d)
       famindiobj_id = famindiobj->get_id();
    }
 
-   std::cout << indent(d) << "event " << code << " " << value << " " << famindiobj_id << "\n";
+   std::string has_place = "";
+   // plaats
+   //if (place != nullptr)
+   //{
+   //   has_place = "Pl";
+   //}
+   std::cout << indent(d) << "event " << code << " " << value << " " << famindiobj_id << " " << has_place << "\n";
 
    for (const auto& [cde, event]: events)
    {
@@ -377,6 +383,60 @@ Event *Event::get(std::string cde)
    return nullptr;
 }
 
+/**
+ * Search a given sub event
+ * 
+ * @param evv event to be searched
+ */ 
+Event *Event::get(Event *evv)
+{
+   if (evv == this)
+   {
+      return this;
+   }
+   for (const auto& [cdde, event]: events)
+   {
+      Event *ev = event->get(evv);
+      if (ev != nullptr)
+      {
+         return ev;
+      }
+   }
+   return nullptr;
+}
+
+nlohmann::json Event::to_json()
+{
+   nlohmann::json event_js;
+   Event *dte_ev = get("DATE");
+   if (dte_ev != nullptr)
+   {
+      event_js["date"] = dte_ev->get_value();
+   }
+   Event *place_ev = get("PLAC");
+   if (place_ev != nullptr)
+   {
+      //event_js["place"] = place_ev->get_value();
+
+      //plaats
+      if (place_ev->get_place() != nullptr)
+      {
+         event_js["place"] = place_ev->get_place()->to_json();
+      }
+      else
+      {
+         //event_js["place"] = place_ev->get_place()->to_json();
+         std::cout << "Event::place nullptr\n";
+         exit(1);
+      }
+   }
+   
+   return event_js;
+}
+
+
+
+
 FamIndiObj::FamIndiObj(std::string idd) : id(idd)
 {
 }
@@ -386,9 +446,9 @@ FamIndiObj::~FamIndiObj()
 }
 
 /**
- * Return the leaf event with cde
+ * Return the first leaf event with cde
  */
-Event *FamIndiObj::get_leaf(std::string cde)
+Event *FamIndiObj::get_first_leaf(std::string cde)
 {
    for (const auto& [cdde, event]: events)
    {
@@ -399,6 +459,23 @@ Event *FamIndiObj::get_leaf(std::string cde)
       }
    }
    return nullptr;
+}
+
+/**
+ * Return the first leaf event with cde
+ */
+std::vector<Event *> FamIndiObj::get_all_leaf(std::string cde)
+{
+   std::vector<Event *> all;   
+   for (const auto& [cdde, event]: events)
+   {
+      Event *ev = event->get(cde);
+      if (ev != nullptr)
+      {
+          all.push_back(ev);
+      }
+   }
+   return all;
 }
 
 /**
@@ -417,16 +494,60 @@ Event *FamIndiObj::get_top(std::string cde)
    return nullptr;
 }
 
+
+/**
+ * Return the top event of the given event
+ */
+Event *FamIndiObj::get_top(Event *evv)
+{
+   for (const auto& [cdde, event]: events)
+   {
+      Event *ev = event->get(evv);
+      if (evv == ev)
+      {
+         return event;
+      }
+   }
+   return nullptr;
+}
+
+/*
 void FamIndiObj::sort_places(Genealogy *gen)
 {
    Event *place_ev_leaf = get_leaf("PLAC");
    if (place_ev_leaf != nullptr)
    {
       Place *place        = gen->get_place(place_ev_leaf->get_value());
+      assert(place != nullptr);
+      // plaats
+      //place_ev_leaf->set_place(place);
+      
       Event *place_ev_top = get_top("PLAC");
       place->add(place_ev_top);
+      // plaats
+      //place_ev_top->set_place(place);
    }
 }
+ */
+
+void FamIndiObj::sort_places(Genealogy *gen)
+{
+   std::vector<Event *> ev_leafs = get_all_leaf("PLAC");
+   for (Event *place_ev_leaf: ev_leafs)
+   {
+      Place *place = gen->get_place(place_ev_leaf->get_value());
+      assert(place != nullptr);
+      // plaats
+      place_ev_leaf->set_place(place);
+      
+      Event *place_ev_top = get_top(place_ev_leaf);
+      assert(place_ev_top != nullptr);
+      place->add(place_ev_top);
+      // plaats
+      //place_ev_top->set_place(place);
+   }
+}
+
 
 Individual::Individual(std::string idd, GedRoot *root) : FamIndiObj(idd)
 {
@@ -557,6 +678,29 @@ void Individual::print(int d)
    }
 }
 
+nlohmann::json Individual::to_json(bool full)
+{
+   nlohmann::json indiv_js;
+   indiv_js["id"]     = id;
+   indiv_js["gnname"] = get_givenname();
+   indiv_js["srname"] = get_surname();
+   indiv_js["sex"]    = sex;
+
+   Event *ev_birth = get_top("BIRT");
+   if (ev_birth != nullptr)
+   {
+      nlohmann::json birth_js = ev_birth->to_json();
+      indiv_js["birth"] = birth_js;
+   }
+
+   Event *ev_death = get_top("DEAT");
+   if (ev_death != nullptr)
+   {
+      nlohmann::json death_js = ev_death->to_json();
+      indiv_js["death"] = death_js;
+   }
+   return indiv_js;
+}
 
 int Place::ctr = 0;
 
@@ -599,6 +743,14 @@ void Place::print(int d)
    }
 }
 
+nlohmann::json Place::to_json()
+{
+   nlohmann::json place_js;
+   place_js["id"] = id;
+   place_js["name"] = name;
+   
+   return place_js;
+}
 
 
 int Surname::ctr = 0;
@@ -838,6 +990,7 @@ void Genealogy::sort_places()
 
 void Genealogy::print(int d)
 {
+   std::cout << "---------------print----------------------\n";
    std::cout << indent(d) << "letters\n";
    for (const auto& [ch_ltr, letter]: letters)
    {
@@ -878,29 +1031,52 @@ nlohmann::json Genealogy::to_json()
    {
       std::string ltr = "";
       ltr += tolower(ch_ltr);
-
       nlohmann::json letter_js;
       letter_js["letter"] = ltr;
+      
+      std::string ltr_up = "";
+      ltr_up += toupper(ch_ltr);
+      letter_js["letter_up"] = ltr_up;
       
       int j = 0;
       // make an empty array
       letter_js["surnames"] = nlohmann::json::array(); 
       for (const auto& [s_srnm, srnm]: letter->get_surnames())
       {
-         nlohmann::json sn = nlohmann::json::object();
-         sn["id"]   = srnm->get_id();
-         sn["name"] = srnm->get_name();
-         sn["size"] = srnm->size();
-         letter_js["surnames"][j] = sn; 
+         nlohmann::json sn_js = nlohmann::json::object();
+         sn_js["id"]   = srnm->get_id();
+         sn_js["name"] = srnm->get_name();
+         sn_js["size"] = srnm->size();
+         sn_js["individuals"] = nlohmann::json::array(); 
+         nlohmann::json indivs_js;
+         int k = 0;
+         for (const auto& [id, indiv]: srnm->get_individuals())
+         {
+            sn_js["individuals"][k] = indiv->to_json(true);
+            k++;
+         }
+         
+         letter_js["surnames"][j] = sn_js; 
          j++;
       }
 
       letters_js[i] = letter_js;
       i++;
    }
+
+   /*
+   nlohmann::json indivs_js;
+   int k = 0;
+   for (const auto& [id, indiv]: individuals)
+   {
+      indivs_js[k] = indiv->to_json(true);
+      k++;
+   }
+    */
    
    nlohmann::json genealogy_js;
    genealogy_js["letters"] = letters_js;
+   //genealogy_js["individuals"] = indivs_js;
 
    //nlohmann::json data_js;
    //data_js["genealogy"] = genealogy_js;

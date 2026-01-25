@@ -20,6 +20,7 @@ public:
 };
 
 class FamIndiObj;
+class Place;
 
 class Event
 {
@@ -28,7 +29,8 @@ private:
    std::string                    value;
    std::map<std::string, Event *> events;
    FamIndiObj                    *famindiobj;
-
+   Place                         *place;
+   
 public:
    Event(std::string cde, std::string val, GedNonRoot *nonroot, FamIndiObj *fio);
    ~Event();
@@ -38,10 +40,25 @@ public:
    }
    void print(int d);
    Event *get(std::string cde);
+   Event *get(Event *evv);
    std::string get_value()
    {
       return value;
    }
+   Place *get_place()
+   {
+      return place;
+   }
+   void set_place(Place *pl)
+   {
+      place = pl;
+      if (pl == nullptr)
+      {
+         std::cout << "Event::set_place() arg nullptr\n";
+         exit(1);
+      }
+   }
+   nlohmann::json to_json();
 };
 
 class Object;
@@ -63,8 +80,10 @@ public:
       return id;
    }
    void sort_places(Genealogy *gen);
-   Event *get_leaf(std::string cde);
+   Event *get_first_leaf(std::string cde);
+   std::vector<Event *> get_all_leaf(std::string cde);
    Event *get_top(std::string cde);
+   Event *get_top(Event *evv);
 };
 
 
@@ -137,6 +156,7 @@ public:
    std::string get_givenname();
    std::string get_surname();
    void print(int d);
+   nlohmann::json to_json(bool full);
 };
 
 class Place
@@ -164,6 +184,7 @@ public:
    }
    void add(Event *ev);
    void print(int d);
+   nlohmann::json to_json();
 };
 
 class Surname
@@ -188,6 +209,10 @@ public:
    int size()
    {
       return individuals.size();
+   }
+   std::map<std::string, Individual *> get_individuals()
+   {
+      return individuals;
    }
    void add(Individual *indi);
 };

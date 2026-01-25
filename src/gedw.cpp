@@ -112,7 +112,7 @@ GedNonRoot *GedParser::line_to_nonroot(std::string lin)
    
    std::string lvl(1, line[0]);
    int level = std::atoi(lvl.c_str());
-   std::cout << "level3 " << level << "\n";
+   //std::cout << "level3 " << level << "\n";
    
    // chop level and following space
    line.erase(0, 2);
@@ -123,16 +123,16 @@ GedNonRoot *GedParser::line_to_nonroot(std::string lin)
    {
       code.push_back(line[0]);
       line.erase(0, 1);
-      std::cout << "erase " << line << "\n";
+      //std::cout << "erase " << line << "\n";
    }
    if (line[0] == ' ')
    {
       line.erase(0, 1);
    }
-   std::cout << "erase " << line << "\n";
+   //std::cout << "erase " << line << "\n";
    std::string value = line;
-   std::cout << "code  " << code << "\n";
-   std::cout << "value " << value << "\n";
+   //std::cout << "code  " << code << "\n";
+   //std::cout << "value " << value << "\n";
 
    /*
    std::string code;
@@ -161,12 +161,12 @@ GedRoot *GedParser::line_to_root(std::string lin)
    
    std::string lvl(1, line[0]);
    int level = std::atoi(lvl.c_str());
-   std::cout << "level2 " << level << "\n";;
+   //std::cout << "level2 " << level << "\n";;
    
    std::vector<std::string> parts = split(line);
    for (std::string part: parts)
    {
-      std::cout << "part |" << part << "|\n";
+      //std::cout << "part |" << part << "|\n";
    }
    
    std::string id = "";
@@ -182,15 +182,15 @@ GedRoot *GedParser::line_to_root(std::string lin)
    {
       code = parts[1];
    }
-   std::cout << "id   |" << id << "|\n";
-   std::cout << "code |" << code << "|\n";
+   //std::cout << "id   |" << id << "|\n";
+   //std::cout << "code |" << code << "|\n";
    
    return new GedRoot(level, id, code);
 }
 
 GedNonRoot *GedParser::parse_nonroot(std::string line)
 {
-   std::cout << "parse_nonroot\n";
+   //std::cout << "parse_nonroot\n";
    
    GedNonRoot *nonroot = line_to_nonroot(line);
    int nonrt_level = nonroot->get_level();
@@ -235,16 +235,16 @@ GedW *GedParser::parse(std::string filenm)
       std::string line = lines->get(pos++);
       char char0 = line[0];
       //std::cout << "line  " << line << "\n";
-      std::cout << "level " << char0 << "\n";
+      //std::cout << "level " << char0 << "\n";
       if (char0 >= '0' && char0 <= '9' && line[1] == ' ')
       {
          if (char0 == '0')
          {
             // root
-            std::cout << "line  " << line;
+            //std::cout << "line  " << line;
             GedRoot *root = parse_root(line);
             gedcom->add(root);
-            std::cout << "root code  " << root->get_code() << "\n";
+            //std::cout << "root code  " << root->get_code() << "\n";
             if (root->get_code() == "TRLR")
             {
                stop = true;
@@ -293,16 +293,22 @@ void Main::read(std::string filenm)
    GedParser *parser = new GedParser();
    GedW *gedcom = parser->parse(filenm);
 
+   std::cout << "------------------print-gedcom------------------\n";
    gedcom->print();
 
    Genealogy *gene = new Genealogy(gedcom);
+   std::cout << "------------------sort-individuals------------------\n";
    gene->sort_individuals();
+   std::cout << "------------------solv-refs------------------\n";
    gene->solve_refs();
+   std::cout << "------------------sort-places------------------\n";
    gene->sort_places();
 
+   std::cout << "------------------print-genealogy------------------\n";
    gene->print(0);
    //std::cout << gene->to_json() << "\n";
    
+   std::cout << "------------------to-html-------------------------\n";
    Website *web = new Website(gene);
    web->to_html();
 
