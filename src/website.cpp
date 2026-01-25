@@ -57,12 +57,12 @@ void Website::to_html_surnames()
    inja::Environment env;
 
    // The type of args is vector of json*
-   std::string current = "surnames";
-   env.add_callback("isactive", 1, [current](inja::Arguments &args)
+   std::string current_menu = "surnames";
+   env.add_callback("isactive_menu", 1, [current_menu](inja::Arguments &args)
    {
       std::string item = args.at(0)->get<std::string>();
       std::cout << "isactive " << item << "\n";
-      if (item == current)
+      if (item == current_menu)
       {
          std::cout << "   true\n";
          return true;
@@ -102,7 +102,25 @@ void Website::to_html_individuals()
       std::cout << "->--------------------------\n";
 
       inja::Environment env;
-
+      
+      // The type of args is vector of json*
+      std::string current_menu = "individuals_a";
+      env.add_callback("isactive_menu", 1, [current_menu](inja::Arguments &args)
+      {
+         std::string item = args.at(0)->get<std::string>();
+         std::cout << "isactive " << item << "\n";
+         if (item == current_menu)
+         {
+            std::cout << "   true\n";
+            return true;
+         }
+         else
+         {
+            std::cout << "   false\n";
+            return false;
+         }
+      });
+      
       // The type of args is vector of json*
       std::string current = "";
       current += toupper(ch_ltr);

@@ -21,7 +21,7 @@
           <ul class="nav nav-tabs">
             {% for item in menu %}
             <li class="nav-item">
-              <a class="nav-link {% if isactive(item.0) %}active{% endif %}" href="{{ item.0 }}.html">{{ item.1 }} <span class="badge rounded-pill bg-light text-dark">362</span></a>
+              <a class="nav-link {% if isactive_menu(item.0) %}active{% endif %}" href="{{ item.0 }}.html">{{ item.1 }} <span class="badge rounded-pill bg-light text-dark">362</span></a>
             </li>
             {% endfor %}
           </ul>
